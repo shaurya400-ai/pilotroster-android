@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,5 +12,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 8.7 }
       - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk PilotRoster.apk
       - uses: actions/upload-artifact@v4
-        with: { name: PilotRoster-APK, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: PilotRoster-APK, path: PilotRoster.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: PilotRoster v1.0
+          body: |
+            Android app: reads your Crew Access calendar automatically.
+            Install PilotRoster.apk (allow "install unknown apps" once), grant calendar permission.
+            Unofficial — always verify against your official roster.
+          files: PilotRoster.apk
